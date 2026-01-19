@@ -1,0 +1,47 @@
+services:
+  nginx:
+    image: nginx:latest
+    container_name: horoshop_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./app:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - horoshop_network
+
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: horoshop_php
+    volumes:
+      - ./app:/var/www/html
+    depends_on:
+      - mysql
+    networks:
+      - horoshop_network
+
+  mysql:
+    image: mysql:8.0
+    container_name: horoshop_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: default
+      MYSQL_DATABASE: horoshop
+      MYSQL_USER: user
+      MYSQL_PASSWORD: default
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - horoshop_network
+
+networks:
+  horoshop_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
